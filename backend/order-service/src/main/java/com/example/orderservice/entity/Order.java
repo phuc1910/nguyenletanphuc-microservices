@@ -1,7 +1,9 @@
 package com.example.orderservice.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.time.LocalDateTime;
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "orders")
@@ -19,6 +21,35 @@ public class Order {
 
     @Column(nullable = false)
     private String status;
+
+    @Nationalized
+    @Column(length = 200)
+    private String recipientName;
+
+    @Column(length = 30)
+    private String recipientPhone;
+
+    @Nationalized
+    @Column(length = 500)
+    private String shippingAddress;
+
+    public String getRecipientName() { return recipientName; }
+    public void setRecipientName(String recipientName) { this.recipientName = recipientName; }
+    public String getRecipientPhone() { return recipientPhone; }
+    public void setRecipientPhone(String recipientPhone) { this.recipientPhone = recipientPhone; }
+    public String getShippingAddress() { return shippingAddress; }
+    public void setShippingAddress(String shippingAddress) { this.shippingAddress = shippingAddress; }
+
+    @Column(nullable = false, precision = 19, scale = 2, columnDefinition = "decimal(19,2) default 0")
+    private BigDecimal totalAmount = BigDecimal.ZERO;
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(BigDecimal totalAmount) {
+        this.totalAmount = totalAmount;
+    }
 
     public Order() {
     }

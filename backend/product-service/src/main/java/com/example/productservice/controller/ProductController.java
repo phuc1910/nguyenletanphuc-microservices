@@ -1,17 +1,16 @@
 package com.example.productservice.controller;
 
-import com.example.productservice.entity.Product;
+import com.example.productservice.dto.ProductRequest;
+import com.example.productservice.dto.ProductResponse;
 import com.example.productservice.service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
 public class ProductController {
-
     private final ProductService service;
 
     public ProductController(ProductService service) {
@@ -19,27 +18,24 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<Product> getAll() {
+    public List<ProductResponse> getAll() {
         return service.getAll();
     }
 
     @GetMapping("/{id}")
-    public Product getById(@PathVariable Long id) {
+    public ProductResponse getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Product create(@Valid @RequestBody Product data) {
-        return service.create(data);
+    public ProductResponse create(@Valid @RequestBody ProductRequest request) {
+        return service.create(request);
     }
 
     @PutMapping("/{id}")
-    public Product update(
-            @PathVariable Long id,
-            @Valid @RequestBody Product data) {
-
-        return service.update(id, data);
+    public ProductResponse update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+        return service.update(id, request);
     }
 
     @DeleteMapping("/{id}")

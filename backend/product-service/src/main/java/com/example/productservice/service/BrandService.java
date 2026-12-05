@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.example.productservice.exception.ResourceNotFoundException;
 
 @Service
 public class BrandService {
@@ -23,8 +24,7 @@ public class BrandService {
 
     public Brand getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Brand not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Brand not found"));
     }
 
     public Brand create(Brand data) {

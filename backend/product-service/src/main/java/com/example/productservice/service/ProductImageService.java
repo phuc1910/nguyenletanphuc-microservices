@@ -2,24 +2,26 @@ package com.example.productservice.service;
 
 import com.example.productservice.entity.ProductImage;
 import com.example.productservice.repository.ProductImageRepository;
+import com.example.productservice.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.example.productservice.exception.ResourceNotFoundException;
 
 @Service
 public class ProductImageService {
 
     private final ProductImageRepository repository;
-    private final ProductService productService;
+    private final ProductRepository productRepository;
 
     public ProductImageService(
             ProductImageRepository repository,
-            ProductService productService) {
+            ProductRepository productRepository) {
 
         this.repository = repository;
-        this.productService = productService;
+        this.productRepository = productRepository;
     }
 
     public List<ProductImage> getAll() {
@@ -28,9 +30,7 @@ public class ProductImageService {
 
     public ProductImage getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Product image not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product image not found"));
     }
 
     public ProductImage create(ProductImage data) {
@@ -66,6 +66,7 @@ public class ProductImageService {
         image.setImageUrl(data.getImageUrl());
 
         image.setProduct(
-                productService.getById(data.getProduct().getId()));
+                productRepository.findById(data.getProduct().getId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Product not found")));
     }
 }

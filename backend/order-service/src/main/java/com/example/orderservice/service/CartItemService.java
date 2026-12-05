@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.example.orderservice.exception.ResourceNotFoundException;
 
 @Service
 public class CartItemService {
@@ -28,8 +29,7 @@ public class CartItemService {
 
     public CartItem getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Cart item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
     }
 
     public CartItem create(CartItem data) {

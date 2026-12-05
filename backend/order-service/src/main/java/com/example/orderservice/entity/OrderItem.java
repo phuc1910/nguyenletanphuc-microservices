@@ -1,6 +1,7 @@
 package com.example.orderservice.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Nationalized;
 import java.math.BigDecimal;
 
 @Entity
@@ -17,6 +18,13 @@ public class OrderItem {
 
     @Column(nullable = false)
     private Long productId;
+
+    @Nationalized
+    @Column(length = 200)
+    private String productName;
+
+    public String getProductName() { return productName; }
+    public void setProductName(String productName) { this.productName = productName; }
 
     @Column(nullable = false)
     private Integer quantity;

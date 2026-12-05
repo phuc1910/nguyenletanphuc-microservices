@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import com.example.productservice.exception.ResourceNotFoundException;
 
 @Service
 public class CategoryService {
@@ -23,8 +24,7 @@ public class CategoryService {
 
     public Category getById(Long id) {
         return repository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
     }
 
     public Category create(Category data) {
