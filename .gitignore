@@ -1,7 +1,63 @@
-target/
+# Dependencies installed locally (keep package.json and lock files)
+node_modules/
+
+# Frontend build output and caches
+/frontend/dist/
+/frontend/dist-ssr/
+/frontend/build/
+.vite/
+.cache/
+.eslintcache
+*.tsbuildinfo
+
+# Java / Maven build output (keep pom.xml, mvnw and .mvn/)
+/backend/*/target/
+*.class
+
+# Local environment and machine-specific configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.template
+*.local
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# Logs, runtime files and test reports
+*.log
+logs/
+*.pid
+*.pid.lock
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+hs_err_pid*
+replay_pid*
+
+# Editor / IDE metadata
 .idea/
 .vscode/
-.env
-*.log
-node_modules/
-dist/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated/
+.springBeans
+.sts4-cache/
+
+# Temporary files and OS metadata
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
