@@ -21,6 +21,10 @@ import ProductDetail from "@/pages/admin/products/[id]/page";
 import OrderList from "@/pages/admin/orders/page";
 import OrderCreate from "@/pages/admin/orders/create/page";
 import OrderDetail from "@/pages/admin/orders/[id]/page";
+import InventoryList from "@/pages/admin/inventory/page";
+import InventoryCreate from "@/pages/admin/inventory/create/page";
+import InventoryDetail from "@/pages/admin/inventory/[id]/page";
+import StockReceiptPage from "@/pages/admin/inventory/[id]/receive/page";
 
 export default function AppRoutes({ cart }) {
   const count = cart.selectedProducts.reduce(
@@ -59,6 +63,10 @@ export default function AppRoutes({ cart }) {
         <Route path="orders" element={<OrderList />} />
         <Route path="orders/create" element={<OrderCreate />} />
         <Route path="orders/:id" element={<OrderDetail />} />
+        <Route path="inventory" element={<InventoryList />} />
+        <Route path="inventory/create" element={<InventoryCreate />} />
+        <Route path="inventory/:id" element={<InventoryDetail />} />
+        <Route path="inventory/:id/receive" element={<StockReceiptPage />} />
         <Route path="products/:id/images/create" element={<ProductImageCreate />} />
         <Route path="products/:id/images/:imageId" element={<ProductImageEdit />} />
         <Route

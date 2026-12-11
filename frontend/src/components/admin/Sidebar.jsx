@@ -7,6 +7,7 @@ const groups = [
     title: "Hàng hóa",
     links: [
       ["/admin/products", "Sản phẩm", "product"],
+      ["/admin/inventory", "Quản lý kho", "product"],
       ["/admin/categories", "Danh mục", "category"],
       ["/admin/brands", "Thương hiệu", "brand"],
     ],

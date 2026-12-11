@@ -64,7 +64,7 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
       const result = await orderService.create(orderData);
       onClear();
       notify("Đặt hàng thành công. Đơn hàng đã được ghi nhận.");
-      navigate("/order-success", { state: { order: result } });
+      navigate(`/order-success?id=${result.id}`, { state: { order: result } });
     } catch (error) {
       setError(error);
       notify(errorText(error, "Không thể đặt hàng."), "error");

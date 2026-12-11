@@ -5,6 +5,8 @@ export function errorText(error, context = "Không thể hoàn tất thao tác."
   if (!error?.response)
     return context + " Không thể kết nối máy chủ. Vui lòng kiểm tra mạng và thử lại.";
   const status = error.response.status;
+  if ([400, 409, 422].includes(status) && typeof error.response.data?.message === "string")
+    return error.response.data.message;
   if (status === 404) return "Không tìm thấy dữ liệu. Bản ghi có thể đã bị xóa.";
   if (status === 400 || status === 422)
     return "Thông tin chưa hợp lệ. Vui lòng kiểm tra các trường và thử lại.";
@@ -17,16 +19,18 @@ export function money(value) {
   return Number(value || 0).toLocaleString("vi-VN") + " ₫";
 }
 export function orderStatusClass(value) {
-  if (["DELIVERED", "COMPLETED", "PAID"].includes(value))
+  if (["CONFIRMED", "DELIVERED", "COMPLETED", "PAID"].includes(value))
     return "status-label status-label--success";
-  if (["PENDING", "NEW", "PROCESSING"].includes(value))
+  if (["PENDING_STOCK", "PENDING", "NEW", "PROCESSING"].includes(value))
     return "status-label status-label--warning";
-  if (["CANCELLED", "CANCELED"].includes(value)) return "status-label status-label--danger";
+  if (["OUT_OF_STOCK", "CANCELLED", "CANCELED"].includes(value)) return "status-label status-label--danger";
   return "status-label";
 }
 export function orderStatus(value) {
   return (
     {
+      PENDING_STOCK: "Chờ kiểm tra kho",
+      OUT_OF_STOCK: "Không đủ hàng",
       PENDING: "Chờ xử lý",
       CONFIRMED: "Đã xác nhận",
       PROCESSING: "Đang xử lý",

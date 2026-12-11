@@ -48,6 +48,7 @@ public class OrderItemService {
     public OrderItem update(Long id, OrderItem data) {
         OrderItem item = getById(id);
         Long oldOrderId = item.getOrder().getId();
+        orderService.requireEditableItems(oldOrderId);
         applyData(item, data);
         OrderItem saved = repository.saveAndFlush(item);
         orderService.recalculate(oldOrderId);
@@ -59,6 +60,7 @@ public class OrderItemService {
     public void delete(Long id) {
         OrderItem item = getById(id);
         Long orderId = item.getOrder().getId();
+        orderService.requireEditableItems(orderId);
         repository.delete(item);
         repository.flush();
         orderService.recalculate(orderId);
@@ -79,6 +81,7 @@ public class OrderItemService {
                     HttpStatus.BAD_REQUEST, "Invalid order item data");
         }
 
+        orderService.requireEditableItems(data.getOrder().getId());
         item.setOrder(
                 orderService.getById(data.getOrder().getId()));
 

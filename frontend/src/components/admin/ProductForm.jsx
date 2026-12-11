@@ -186,7 +186,6 @@ export default function ProductForm({ id, onDone, onCancel }) {
                   <div className="form-grid">
                     {[
                       ["price", "Giá bán (₫)", ".01", ".01"],
-                      ["quantity", "Số lượng tồn kho", "0", "1"],
                     ].map(([name, label, min, step]) => (
                       <label key={name}>
                         {label} *

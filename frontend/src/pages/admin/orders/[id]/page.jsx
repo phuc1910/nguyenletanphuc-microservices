@@ -123,9 +123,12 @@ export default function AdminOrderDetailPage({
           </h1>
         </div>
         {!editing && order && !loading && !error && (
+          <div className="form-actions">
+          <button className="button button--secondary" onClick={() => setReload(v => v + 1)}>Tải lại trạng thái</button>
           <button className="button" onClick={() => setEditing(true)}>
             Sửa đơn hàng
           </button>
+          </div>
         )}
       </div>
       {loading ? (
@@ -156,6 +159,7 @@ export default function AdminOrderDetailPage({
                       <input
                         name={name}
                         type={type}
+                        readOnly={name === "status" && Boolean(order.stockRequestId)}
                         required={name === "status"}
                         maxLength={rules[name].max}
                         value={name === "status" ? orderStatus(form.status) : form[name]}
@@ -193,6 +197,7 @@ export default function AdminOrderDetailPage({
           <>
             <section className="content-panel">
               <h2>Thông tin đơn hàng</h2>
+              {order.stockReason && <p role="status">{order.stockReason}</p>}
               <dl className="record-summary">
                 <div>
                   <dt>Ngày đặt</dt>

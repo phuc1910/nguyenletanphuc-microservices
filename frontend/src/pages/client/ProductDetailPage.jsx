@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { inventoryService } from "@/services/inventoryService";
 import { productService } from "@/services/productService";
 import { productImageService } from "@/services/productImageService";
 import Icon, { ProductImage } from "@/components/common/Icon";
@@ -13,6 +14,8 @@ import { notify } from "@/components/common/Toast";
 export default function ProductDetailPage({ cart }) {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
+  const [stock, setStock] = useState(null);
+  const [stockError, setStockError] = useState(null);
   const [images, setImages] = useState([]);
   const [selected, setSelected] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -48,6 +51,15 @@ export default function ProductDetailPage({ cart }) {
     return () => {
       active = false;
     };
+  }, [id, reload]);
+  useEffect(() => {
+    let active = true;
+    inventoryService.getByProductId(id).then(data => {
+      if (active) { setStock(data); setStockError(null); }
+    }).catch(err => {
+      if (active) { setStock(null); setStockError(err); }
+    });
+    return () => { active = false; };
   }, [id, reload]);
   return (
     <>
@@ -90,8 +102,8 @@ export default function ProductDetailPage({ cart }) {
               <p className="product-detail__price">{money(product.price)}</p>
               <dl className="product-detail__facts">
                 <div>
-                  <dt>Số lượng trong kho</dt>
-                  <dd>{product.quantity}</dd>
+                  <dt>Số lượng có thể bán</dt>
+                  <dd>{stock ? stock.available : stockError?.response?.status === 404 ? "Chưa nhập kho" : "Chưa tải được tồn kho"}</dd>
                 </div>
                 <div>
                   <dt>Mã danh mục</dt>

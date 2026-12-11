@@ -11,7 +11,6 @@ const columns = [
     number: true,
     render: (row) => <strong className="price">{money(row.price)}</strong>,
   },
-  { key: "quantity", label: "Tồn kho", number: true },
   { key: "categoryId", label: "Danh mục", render: (row) => "#" + row.categoryId },
   { key: "brandId", label: "Thương hiệu", render: (row) => "#" + row.brandId },
 ];
@@ -19,7 +18,7 @@ export default function AdminProductsPage() {
   return (
     <AdminCrud
       title="Sản phẩm"
-      description="Theo dõi giá bán, số lượng và ảnh của từng sản phẩm."
+      description="Theo dõi giá bán và ảnh sản phẩm. Số lượng được quản lý tại trang Kho."
       service={productService}
       columns={columns}
       Form={ProductForm}

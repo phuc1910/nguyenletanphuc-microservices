@@ -22,6 +22,18 @@ public class Order {
     @Column(nullable = false)
     private String status;
 
+    @Column(length = 36)
+    private String stockRequestId;
+
+    @Nationalized
+    @Column(length = 500)
+    private String stockReason;
+
+    public String getStockRequestId() { return stockRequestId; }
+    public void setStockRequestId(String stockRequestId) { this.stockRequestId = stockRequestId; }
+    public String getStockReason() { return stockReason; }
+    public void setStockReason(String stockReason) { this.stockReason = stockReason; }
+
     @Nationalized
     @Column(length = 200)
     private String recipientName;
