@@ -10,7 +10,9 @@ import ErrorMessage, {
 } from "@/components/common/ErrorMessage";
 import Spinner from "@/components/common/Spinner";
 import { notify } from "@/components/common/Toast";
+import { customerService } from "@/services/customerService";
 const rules = {
+  customerId: { required: true, label: "khách hàng" },
   recipientName: { required: true, label: "tên người nhận", max: 200 },
   recipientPhone: { required: true, label: "số điện thoại", phone: true, max: 30 },
   shippingAddress: { required: true, label: "địa chỉ giao hàng", max: 500 },
@@ -24,9 +26,11 @@ function lineErrors(item) {
 export default function CreateOrderPage({ onDone, onCancel }) {
   const navigate = useNavigate();
   const busy = useRef(false);
+  const [customers, setCustomers] = useState([]);
   const [products, setProducts] = useState([]);
   const [items, setItems] = useState([{ productId: "", quantity: 1 }]);
   const [form, setForm] = useState({
+    customerId: "",
     recipientName: "",
     recipientPhone: "",
     shippingAddress: "",
@@ -44,8 +48,8 @@ export default function CreateOrderPage({ onDone, onCancel }) {
       setLoading(true);
       setLoadError(null);
       try {
-        const data = await productService.getAll();
-        if (active) setProducts(data);
+        const [data, customers] = await Promise.all([productService.getAll(), customerService.getAll()]);
+        if (active) { setProducts(data); setCustomers(customers.filter(c => c.active)); }
       } catch (error) {
         if (active) {
           setLoadError(error);
@@ -100,6 +104,7 @@ export default function CreateOrderPage({ onDone, onCancel }) {
       setError(null);
       const data = {
         ...form,
+        customerId: Number(form.customerId),
         items: items.map((item) => ({
           productId: Number(item.productId),
           quantity: Number(item.quantity),
@@ -158,6 +163,12 @@ export default function CreateOrderPage({ onDone, onCancel }) {
           <form noValidate onSubmit={handleSubmit}>
             <fieldset disabled={saving}>
               <h2>Thông tin nhận hàng</h2>
+              <label>Khách hàng *<select required value={form.customerId} onChange={e => {
+                const c = customers.find(c => String(c.id) === e.target.value);
+                setForm({ customerId: e.target.value, recipientName: c?.name || "", recipientPhone: c?.phone || "", shippingAddress: c?.address || "" });
+                setErrors({});
+              }}><option value="">Chọn khách hàng</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name} — {c.phone}</option>)}</select>
+                <FieldError message={errors.customerId} /></label>
               <div className="form-grid">
                 {[
                   ["recipientName", "Tên người nhận", "text"],

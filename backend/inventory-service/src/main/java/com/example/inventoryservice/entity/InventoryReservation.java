@@ -14,6 +14,12 @@ public class InventoryReservation {
     private String eventId;
     @Column(nullable = false)
     private String status;
+    @Column(length = 36) private String actionEventId;
+    @Column(length = 20) private String actionType;
+    public String getActionEventId() { return actionEventId; }
+    public void setActionEventId(String v) { actionEventId = v; }
+    public String getActionType() { return actionType; }
+    public void setActionType(String v) { actionType = v; }
     @Column(length = 500)
     private String reason;
     @Column(nullable = false)

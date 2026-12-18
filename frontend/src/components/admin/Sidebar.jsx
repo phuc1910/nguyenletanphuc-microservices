@@ -2,17 +2,17 @@ import { NavLink } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import Icon from "@/components/common/Icon";
 const groups = [
-  { title: "Không gian làm việc", links: [["/admin", "Tổng quan", "overview"]] },
+  { title: "Chung", links: [["/admin", "Tổng quan", "overview"]] },
   {
     title: "Hàng hóa",
     links: [
       ["/admin/products", "Sản phẩm", "product"],
-      ["/admin/inventory", "Quản lý kho", "product"],
+      ["/admin/inventory", "Quản lý kho", "stock"],
       ["/admin/categories", "Danh mục", "category"],
       ["/admin/brands", "Thương hiệu", "brand"],
     ],
   },
-  { title: "Bán hàng", links: [["/admin/orders", "Đơn hàng", "order"]] },
+  { title: "Bán hàng", links: [["/admin/orders", "Đơn hàng", "order"], ["/admin/customers", "Khách hàng", "user"], ["/admin/notifications", "Thông báo", "bell"]] },
 ];
 export default function Sidebar({ open, onClose }) {
   const ref = useRef(null);
@@ -88,7 +88,6 @@ export default function Sidebar({ open, onClose }) {
             </div>
           ))}
         </nav>
-        <p className="admin-sidebar__footnote">LunaShop · Quản lý bán hàng</p>
       </aside>
     </>
   );

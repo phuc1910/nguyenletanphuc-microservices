@@ -20,6 +20,8 @@ public class InventoryReservationItem {
     private Integer quantity;
 
     public Long getId() { return id; }
+    public InventoryItem getInventoryItem() { return inventoryItem; }
+    public Integer getQuantity() { return quantity; }
     public void setReservation(InventoryReservation reservation) { this.reservation = reservation; }
     public void setInventoryItem(InventoryItem inventoryItem) { this.inventoryItem = inventoryItem; }
     public void setQuantity(Integer quantity) { this.quantity = quantity; }

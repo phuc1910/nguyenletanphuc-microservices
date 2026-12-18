@@ -10,6 +10,9 @@ import java.time.LocalDateTime;
 public class StockMovement {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(unique = true, length = 36) private String requestId;
+    public String getRequestId() { return requestId; }
+    public void setRequestId(String v) { requestId = v; }
     @ManyToOne(optional = false)
     @JoinColumn(name = "inventory_item_id", nullable = false)
     private InventoryItem inventoryItem;

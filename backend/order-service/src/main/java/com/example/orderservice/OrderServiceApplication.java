@@ -15,6 +15,9 @@ public class OrderServiceApplication {
 
     @Bean
     public RestClient.Builder restClientBuilder() {
-        return RestClient.builder();
+        var factory = new org.springframework.http.client.JdkClientHttpRequestFactory(
+                java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(3)).build());
+        factory.setReadTimeout(java.time.Duration.ofSeconds(5));
+        return RestClient.builder().requestFactory(factory);
     }
 }

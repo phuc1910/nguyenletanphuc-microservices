@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { productService } from "@/services/productService";
 import { categoryService } from "@/services/categoryService";
 import { brandService } from "@/services/brandService";
@@ -14,12 +14,19 @@ import { notify } from "@/components/common/Toast";
 const rules = {
   name: { label: "tên sản phẩm", required: true, max: 200 },
   price: { label: "giá bán", required: true, number: true, min: 0.01 },
-  quantity: { label: "số lượng", required: true, number: true, min: 0, integer: true },
+  quantity: {
+    label: "số lượng",
+    required: true,
+    number: true,
+    min: 0,
+    integer: true,
+  },
   categoryId: { label: "danh mục", required: true },
   brandId: { label: "thương hiệu", required: true },
 };
 export default function ProductForm({ id, onDone, onCancel }) {
   const navigate = useNavigate();
+  const [search] = useSearchParams();
   const busy = useRef(false);
   const [form, setForm] = useState({
     name: "",
@@ -36,7 +43,9 @@ export default function ProductForm({ id, onDone, onCancel }) {
   const [error, setError] = useState(null);
   const [errors, setErrors] = useState({});
   const [reload, setReload] = useState(0);
-  const [tab, setTab] = useState("information");
+  const [tab, setTab] = useState(
+    search.get("tab") === "images" ? "images" : "information",
+  );
   useEffect(() => {
     let active = true;
     async function fetchData() {
@@ -81,13 +90,17 @@ export default function ProductForm({ id, onDone, onCancel }) {
     const { name, value } = event.target;
     const next = { ...form, [name]: value };
     setForm(next);
-    setErrors((current) => ({ ...current, [name]: validate(next, rules)[name] }));
+    setErrors((current) => ({
+      ...current,
+      [name]: validate(next, rules)[name],
+    }));
   }
   async function handleSubmit(event) {
     event.preventDefault();
     const found = validate(form, rules);
     setErrors(found);
-    if (busy.current || loading || loadError || Object.keys(found).length) return;
+    if (busy.current || loading || loadError || Object.keys(found).length)
+      return;
     try {
       busy.current = true;
       setSaving(true);
@@ -115,7 +128,11 @@ export default function ProductForm({ id, onDone, onCancel }) {
   }
   return (
     <>
-      <button className="button button--text back-link" disabled={saving} onClick={back}>
+      <button
+        className="button button--text back-link"
+        disabled={saving}
+        onClick={back}
+      >
         ← Quay lại danh sách
       </button>
       <div className="page-heading">
@@ -123,7 +140,9 @@ export default function ProductForm({ id, onDone, onCancel }) {
           <p className="page-heading__eyebrow">Hàng hóa / Sản phẩm</p>
           <h1>{id ? "Sửa sản phẩm" : "Thêm sản phẩm"}</h1>
           <p className="page-heading__description">
-            {id ? form.name : "Nhập thông tin hàng hóa. Trường có dấu * là bắt buộc."}
+            {id
+              ? form.name
+              : "Nhập thông tin hàng hóa. Trường có dấu * là bắt buộc."}
           </p>
         </div>
       </div>
@@ -138,7 +157,11 @@ export default function ProductForm({ id, onDone, onCancel }) {
       ) : (
         <>
           {id && (
-            <div className="record-tabs" role="group" aria-label="Thông tin sản phẩm">
+            <div
+              className="record-tabs"
+              role="group"
+              aria-label="Thông tin sản phẩm"
+            >
               <button
                 className={
                   "record-tabs__tab" +
@@ -152,7 +175,8 @@ export default function ProductForm({ id, onDone, onCancel }) {
               </button>
               <button
                 className={
-                  "record-tabs__tab" + (tab === "images" ? " record-tabs__tab--active" : "")
+                  "record-tabs__tab" +
+                  (tab === "images" ? " record-tabs__tab--active" : "")
                 }
                 aria-pressed={tab === "images"}
                 disabled={saving}
@@ -179,32 +203,37 @@ export default function ProductForm({ id, onDone, onCancel }) {
                       value={form.name}
                       onChange={handleChange}
                       aria-invalid={Boolean(errors.name)}
-                      aria-describedby={errors.name ? "product-name-error" : undefined}
+                      aria-describedby={
+                        errors.name ? "product-name-error" : undefined
+                      }
                     />
                     <FieldError id="product-name-error" message={errors.name} />
                   </label>
                   <div className="form-grid">
-                    {[
-                      ["price", "Giá bán (₫)", ".01", ".01"],
-                    ].map(([name, label, min, step]) => (
-                      <label key={name}>
-                        {label} *
-                        <input
-                          name={name}
-                          type="number"
-                          min={min}
-                          step={step}
-                          required
-                          value={form[name]}
-                          onChange={handleChange}
-                          aria-invalid={Boolean(errors[name])}
-                          aria-describedby={
-                            errors[name] ? `product-${name}-error` : undefined
-                          }
-                        />
-                        <FieldError id={`product-${name}-error`} message={errors[name]} />
-                      </label>
-                    ))}
+                    {[["price", "Giá bán (₫)", ".01", ".01"]].map(
+                      ([name, label, min, step]) => (
+                        <label key={name}>
+                          {label} *
+                          <input
+                            name={name}
+                            type="number"
+                            min={min}
+                            step={step}
+                            required
+                            value={form[name]}
+                            onChange={handleChange}
+                            aria-invalid={Boolean(errors[name])}
+                            aria-describedby={
+                              errors[name] ? `product-${name}-error` : undefined
+                            }
+                          />
+                          <FieldError
+                            id={`product-${name}-error`}
+                            message={errors[name]}
+                          />
+                        </label>
+                      ),
+                    )}
                     {[
                       ["categoryId", "Danh mục", categories],
                       ["brandId", "Thương hiệu", brands],
@@ -221,14 +250,19 @@ export default function ProductForm({ id, onDone, onCancel }) {
                             errors[name] ? `product-${name}-error` : undefined
                           }
                         >
-                          <option value="">Chọn {label.toLocaleLowerCase("vi")}</option>
+                          <option value="">
+                            Chọn {label.toLocaleLowerCase("vi")}
+                          </option>
                           {options.map((option) => (
                             <option key={option.id} value={option.id}>
                               {option.name}
                             </option>
                           ))}
                         </select>
-                        <FieldError id={`product-${name}-error`} message={errors[name]} />
+                        <FieldError
+                          id={`product-${name}-error`}
+                          message={errors[name]}
+                        />
                       </label>
                     ))}
                   </div>
@@ -239,7 +273,8 @@ export default function ProductForm({ id, onDone, onCancel }) {
                   )}
                   {!id && (
                     <p className="muted">
-                      Sau khi lưu, mở sản phẩm để quản lý ảnh trong thẻ Ảnh sản phẩm.
+                      Sau khi lưu, mở sản phẩm để quản lý ảnh trong thẻ Ảnh sản
+                      phẩm.
                     </p>
                   )}
                   <div className="form-actions">
@@ -248,7 +283,11 @@ export default function ProductForm({ id, onDone, onCancel }) {
                       className="button"
                       disabled={!categories.length || !brands.length}
                     >
-                      {saving ? <Spinner inline label="Đang lưu…" /> : "Lưu sản phẩm"}
+                      {saving ? (
+                        <Spinner inline label="Đang lưu…" />
+                      ) : (
+                        "Lưu sản phẩm"
+                      )}
                     </button>
                     <button
                       type="button"

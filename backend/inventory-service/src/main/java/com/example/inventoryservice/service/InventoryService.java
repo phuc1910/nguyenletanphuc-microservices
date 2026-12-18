@@ -22,22 +22,38 @@ public class InventoryService {
     private final StockMovementRepository movements;
     private final ProductClient productClient;
     private final Validator validator;
+    private final org.springframework.context.ApplicationEventPublisher events;
 
     public InventoryService(InventoryItemRepository items, InventoryReservationRepository reservations,
             InventoryReservationItemRepository reservationItems, StockMovementRepository movements,
-            ProductClient productClient, Validator validator) {
+            ProductClient productClient, Validator validator, org.springframework.context.ApplicationEventPublisher events) {
         this.items = items;
         this.reservations = reservations;
         this.reservationItems = reservationItems;
         this.movements = movements;
         this.productClient = productClient;
         this.validator = validator;
+        this.events = events;
     }
 
     public List<InventoryResponse> getAll() {
         return items.findAll().stream().map(this::response).toList();
     }
     public InventoryResponse getById(Long id) { return response(find(id)); }
+    public boolean hasProductReferences(Long productId) { return items.findByProductId(productId).isPresent(); }
+    @Transactional
+    public List<InventoryResponse> importProducts() {
+        for (var product : productClient.getAll()) {
+            if (product.id() == null || product.quantity() == null || product.quantity() < 0)
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Dữ liệu tồn cũ không hợp lệ");
+            if (items.findByProductId(product.id()).isPresent()) continue;
+            InventoryItem item = new InventoryItem();
+            item.setProductId(product.id()); item.setOnHand(product.quantity());
+            items.saveAndFlush(item);
+            if (product.quantity() > 0) movement(item, "INITIAL", product.quantity());
+        }
+        return getAll();
+    }
     public InventoryResponse getByProductId(Long productId) {
         return response(items.findByProductId(productId).orElseThrow(() ->
                 new ResourceNotFoundException("Sản phẩm chưa có dữ liệu kho: " + productId)));
@@ -78,13 +94,25 @@ public class InventoryService {
     @Transactional
     public InventoryResponse receive(Long id, StockReceiptRequest request) {
         InventoryItem item = lock(id);
+        if (request.requestId() != null) {
+            var previous = movements.findByRequestId(request.requestId());
+            if (previous.isPresent()) {
+                if (!id.equals(previous.get().getInventoryItem().getId()) || !request.quantity().equals(previous.get().getQuantity()))
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Mã nhập hàng đã dùng với dữ liệu khác");
+                return response(item);
+            }
+        }
         productClient.getById(item.getProductId());
         try {
             item.setOnHand(Math.addExact(item.getOnHand(), request.quantity()));
         } catch (ArithmeticException ex) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số lượng vượt giới hạn");
         }
-        movement(item, "RECEIPT", request.quantity());
+        StockMovement receipt = movement(item, "RECEIPT", request.quantity());
+        String requestId = request.requestId() == null ? UUID.randomUUID().toString() : request.requestId();
+        receipt.setRequestId(requestId);
+        events.publishEvent(new StockReceiptEvent(requestId, receipt.getId(), item.getProductId(),
+                request.quantity(), item.getOnHand(), receipt.getCreatedAt().toString()));
         return response(item);
     }
 
@@ -106,13 +134,13 @@ public class InventoryService {
                         m.getQuantity(), m.getCreatedAt())).toList();
     }
 
-    private void movement(InventoryItem item, String type, int quantity) {
+    private StockMovement movement(InventoryItem item, String type, int quantity) {
         StockMovement movement = new StockMovement();
         movement.setInventoryItem(item);
         movement.setMovementType(type);
         movement.setQuantity(quantity);
         movement.setCreatedAt(LocalDateTime.now());
-        movements.save(movement);
+        return movements.save(movement);
     }
 
     // Khóa theo thứ tự productId và kiểm tra đủ tất cả dòng trước khi tăng reserved.
@@ -174,7 +202,48 @@ public class InventoryService {
 
     private StockReserveResult result(InventoryReservation reservation) {
         return new StockReserveResult(reservation.getEventId(), reservation.getOrderId(),
-                reservation.getStatus(), reservation.getReason());
+                "REJECTED".equals(reservation.getStatus()) ? "REJECTED" : "RESERVED", reservation.getReason());
+    }
+
+    @Transactional
+    public StockActionResult processAction(StockActionRequest request) {
+        if (request == null || !validator.validate(request).isEmpty())
+            throw new AmqpRejectAndDontRequeueException("Thao tác xử lý kho không hợp lệ");
+        var reservation = reservations.findByOrderIdForUpdate(request.orderId()).orElseThrow(() ->
+                new AmqpRejectAndDontRequeueException("Không có phiếu giữ hàng cho đơn"));
+        if (!request.reservationEventId().equals(reservation.getEventId()))
+            throw new AmqpRejectAndDontRequeueException("Thao tác không khớp phiếu giữ hàng");
+        if (request.eventId().equals(reservation.getActionEventId())) {
+            if (!request.action().equals(reservation.getActionType()))
+                throw new AmqpRejectAndDontRequeueException("Mã thao tác đã được dùng cho yêu cầu khác");
+            return new StockActionResult(request.eventId(), request.orderId(), request.action(), reservation.getStatus(), null);
+        }
+        if (!"RESERVED".equals(reservation.getStatus()))
+            return new StockActionResult(request.eventId(), request.orderId(), request.action(), "REJECTED", "Phiếu giữ hàng đã kết thúc");
+        var details = reservationItems.findReservationItems(reservation.getId());
+        var locked = new LinkedHashMap<Long, InventoryItem>();
+        for (var detail : details) {
+            InventoryItem item = lock(detail.getInventoryItem().getId());
+            if (item.getReserved() < detail.getQuantity() || item.getOnHand() < detail.getQuantity())
+                throw new IllegalStateException("Dữ liệu giữ hàng không nhất quán");
+            locked.put(item.getId(), item);
+        }
+        for (var detail : details) {
+            var item = locked.get(detail.getInventoryItem().getId());
+            item.setReserved(item.getReserved() - detail.getQuantity());
+            if ("COMMIT".equals(request.action())) {
+                item.setOnHand(item.getOnHand() - detail.getQuantity());
+                movement(item, "SALE", detail.getQuantity());
+            } else {
+                movement(item, "RELEASE", detail.getQuantity());
+            }
+        }
+        String status = "COMMIT".equals(request.action()) ? "COMMITTED" : "RELEASED";
+        reservation.setStatus(status);
+        reservation.setActionEventId(request.eventId());
+        reservation.setActionType(request.action());
+        reservations.save(reservation);
+        return new StockActionResult(request.eventId(), request.orderId(), request.action(), status, null);
     }
     private InventoryResponse response(InventoryItem item) {
         return new InventoryResponse(item.getId(), item.getProductId(), item.getOnHand(),

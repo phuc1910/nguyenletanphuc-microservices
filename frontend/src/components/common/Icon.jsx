@@ -16,6 +16,12 @@ export function ProductImage({ src, alt, className = "product-image" }) {
 }
 export default function Icon({ name }) {
   const paths = {
+    stock: <><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="m3 13 9 5 9-5M3 17.5l9 5 9-5" /></>,
+    search: <><circle cx="10" cy="10" r="6.5" /><path d="m15 15 5 5" /></>,
+    bell: <path d="M5 16h14l-2-3V9a5 5 0 0 0-10 0v4l-2 3Zm5 3a2 2 0 0 0 4 0" />,
+    user: <><circle cx="12" cy="8" r="3.5" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
+    filter: <><path d="M3 7h5m4 0h9M3 17h10m4 0h4" /><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></>,
+    info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9v1" /></>,
     shop: (
       <>
         <path d="M3 10h18l-2-6H5l-2 6Z" />
@@ -101,7 +107,7 @@ export default function Icon({ name }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

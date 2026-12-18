@@ -11,6 +11,7 @@ export default function CartPage({ cart }) {
           </p>
         </div>
       </div>
+      {cart.storageError && <p className="error-notice" role="status">Trình duyệt chưa lưu được giỏ hàng. Hãy giữ trang đang mở cho đến khi đặt hàng xong.</p>}
       <Cart {...cart} />
     </>
   );

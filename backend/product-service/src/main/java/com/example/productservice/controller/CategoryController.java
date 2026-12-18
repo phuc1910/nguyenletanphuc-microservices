@@ -22,11 +22,13 @@ public class CategoryController {
         Category e = new Category();
         e.setName(r.name());
         e.setDescription(r.description());
+        e.setParentId(r.parentId());
         return e;
     }
 
     private CategoryResponse response(Category e) {
-        return new CategoryResponse(e.getId(), e.getName(), e.getDescription());
+        return new CategoryResponse(e.getId(), e.getName(), e.getDescription(), e.getParentId(),
+                e.getParentId() == null ? null : service.getById(e.getParentId()).getName());
     }
 
     @GetMapping

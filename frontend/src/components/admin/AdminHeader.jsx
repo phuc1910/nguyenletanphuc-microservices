@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import logo from "@/assets/logo_shop.png";
 import Icon from "@/components/common/Icon";
 export default function AdminHeader({ user, menuOpen, onMenuToggle }) {
   return (
@@ -15,10 +14,7 @@ export default function AdminHeader({ user, menuOpen, onMenuToggle }) {
           <Icon name="menu" />
         </button>
         <Link className="brand" to="/admin" aria-label="LunaShop — Tổng quan">
-          <span className="brand__emblem">
-            <img className="brand__logo" src={logo} alt="" />
-          </span>
-          <span className="brand__wordmark">LunaShop</span>
+          <span className="brand__wordmark">Luna<span>Shop</span></span>
         </Link>
       </div>
       <div className="admin-header__profile">

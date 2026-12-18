@@ -3,7 +3,7 @@ import { Outlet } from "react-router-dom";
 import AdminHeader from "@/components/admin/AdminHeader";
 import Sidebar from "@/components/admin/Sidebar";
 import AdminFooter from "@/components/admin/AdminFooter";
-const ADMIN_USER = { name: "Quản trị viên", role: "Quản lý cửa hàng", initials: "QT" };
+import { getCurrentUser } from "@/services/authService";
 export default function AdminLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
@@ -13,7 +13,7 @@ export default function AdminLayout() {
         Đến nội dung chính
       </a>
       <AdminHeader
-        user={ADMIN_USER}
+        user={getCurrentUser("Admin")}
         menuOpen={menuOpen}
         onMenuToggle={() => setMenuOpen((value) => !value)}
       />

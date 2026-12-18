@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import OrderActions from "@/components/common/OrderActions";
 import { orderService } from "@/services/orderService";
-import { orderItemService } from "@/services/orderItemService";
 import ErrorMessage, {
   errorText,
   FieldError,
@@ -25,6 +25,7 @@ export default function AdminOrderDetailPage({
   onCancel,
 }) {
   const params = useParams();
+  const [search] = useSearchParams();
   const id = String(recordId ?? params.id);
   const navigate = useNavigate();
   const busy = useRef(false);
@@ -41,7 +42,7 @@ export default function AdminOrderDetailPage({
   const [error, setError] = useState(null);
   const [actionError, setActionError] = useState(null);
   const [errors, setErrors] = useState({});
-  const [editing, setEditing] = useState(startEditing);
+  const [editing, setEditing] = useState(startEditing || search.get("edit") === "1");
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true;
@@ -51,11 +52,11 @@ export default function AdminOrderDetailPage({
       try {
         const [order, items] = await Promise.all([
           orderService.getById(id),
-          orderItemService.getAll(),
+          orderService.getItems(id),
         ]);
         if (active) {
           setOrder(order);
-          setItems(items.filter((item) => String(item.orderId) === id));
+          setItems(items);
           setForm({
             status: order.status,
             recipientName: order.recipientName || "",
@@ -125,9 +126,9 @@ export default function AdminOrderDetailPage({
         {!editing && order && !loading && !error && (
           <div className="form-actions">
           <button className="button button--secondary" onClick={() => setReload(v => v + 1)}>Tải lại trạng thái</button>
-          <button className="button" onClick={() => setEditing(true)}>
+          {!["COMPLETED", "CANCELLED", "CANCELLING", "FULFILLING"].includes(order.status) && <button className="button" onClick={() => setEditing(true)}>
             Sửa đơn hàng
-          </button>
+          </button>}
           </div>
         )}
       </div>
@@ -159,7 +160,7 @@ export default function AdminOrderDetailPage({
                       <input
                         name={name}
                         type={type}
-                        readOnly={name === "status" && Boolean(order.stockRequestId)}
+                        readOnly={name === "status"}
                         required={name === "status"}
                         maxLength={rules[name].max}
                         value={name === "status" ? orderStatus(form.status) : form[name]}
@@ -197,6 +198,7 @@ export default function AdminOrderDetailPage({
           <>
             <section className="content-panel">
               <h2>Thông tin đơn hàng</h2>
+              <OrderActions order={order} admin onChanged={setOrder} />
               {order.stockReason && <p role="status">{order.stockReason}</p>}
               <dl className="record-summary">
                 <div>

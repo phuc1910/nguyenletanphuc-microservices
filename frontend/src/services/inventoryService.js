@@ -1,6 +1,7 @@
 import { inventoryApi } from "@/services/api";
 
 export const inventoryService = {
+  importProducts: async () => (await inventoryApi.post("/inventory/import-products")).data,
   getAll: async () => (await inventoryApi.get("/inventory")).data,
   getById: async (id) => (await inventoryApi.get(`/inventory/${id}`)).data,
   getByProductId: async (id) => (await inventoryApi.get(`/inventory/product/${id}`)).data,

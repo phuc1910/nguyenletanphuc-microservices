@@ -1,3 +1,4 @@
+import PendingFeatures from "@/components/common/PendingFeatures";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { productService } from "@/services/productService";
@@ -56,7 +57,7 @@ export default function ProductImageForm({ productId, imageId, onDone, onCancel 
   }
   function back() {
     if (onCancel) onCancel();
-    else navigate(`/admin/products/${productId}`);
+    else navigate(`/admin/products/${productId}?tab=images`);
   }
   async function handleSubmit(event) {
     event.preventDefault();
@@ -72,7 +73,7 @@ export default function ProductImageForm({ productId, imageId, onDone, onCancel 
       else await productImageService.create(data);
       notify(imageId ? "Đã cập nhật ảnh sản phẩm." : "Đã thêm ảnh sản phẩm.");
       if (onDone) onDone();
-      else navigate(`/admin/products/${productId}`);
+      else navigate(`/admin/products/${productId}?tab=images`);
     } catch (error) {
       setError(error);
       notify(errorText(error, "Không thể lưu ảnh sản phẩm."), "error");
@@ -126,6 +127,8 @@ export default function ProductImageForm({ productId, imageId, onDone, onCancel 
                   <ProductImage src={imageUrl.trim()} alt="Ảnh xem trước" />
                 </div>
               )}
+              {/* TODO(api): Upload ảnh trực tiếp. */}
+              <PendingFeatures title="Tải ảnh từ thiết bị" features={["Chọn tệp ảnh"]} />
               <div className="form-actions">
                 <button className="button" type="submit">
                   {saving ? <Spinner inline label="Đang lưu…" /> : "Lưu ảnh"}

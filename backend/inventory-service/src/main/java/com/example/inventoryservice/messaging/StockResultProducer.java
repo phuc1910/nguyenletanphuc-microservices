@@ -7,11 +7,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class StockResultProducer {
-    private final RabbitTemplate rabbitTemplate;
-    public StockResultProducer(RabbitTemplate rabbitTemplate) { this.rabbitTemplate = rabbitTemplate; }
+    private final RabbitTemplate rabbit;
+    public StockResultProducer(RabbitTemplate rabbit) { this.rabbit = rabbit; }
 
     public void sendResult(StockReserveResult result) {
-        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, RabbitMQConfig.RESULT_KEY, result);
+        rabbit.convertAndSend(RabbitMQConfig.EXCHANGE, RabbitMQConfig.RESULT_KEY, result);
         System.out.println("Inventory Producer - Đơn #" + result.orderId() + ": " + result.status());
     }
 }

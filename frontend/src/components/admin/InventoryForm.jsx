@@ -84,7 +84,8 @@ export default function InventoryForm({ id }) {
               <tbody>{movements.length === 0 ? <tr><td colSpan="3">Chưa có lịch sử.</td></tr> :
                 movements.map(m => <tr key={m.id}>
                   <td>{new Date(m.createdAt).toLocaleString("vi-VN")}</td>
-                  <td>{{ INITIAL: "Tồn đầu kỳ", RECEIPT: "Nhập hàng", ADJUST_IN: "Điều chỉnh tăng", ADJUST_OUT: "Điều chỉnh giảm" }[m.movementType] || m.movementType}</td>
+                  <td>{{ INITIAL: "Tồn đầu kỳ", RECEIPT: "Nhập hàng",
+                      SALE: "Xuất giao đơn", RELEASE: "Giải phóng giữ hàng", ADJUST_IN: "Điều chỉnh tăng", ADJUST_OUT: "Điều chỉnh giảm" }[m.movementType] || m.movementType}</td>
                   <td>{m.quantity}</td>
                 </tr>)}</tbody>
             </table></div>

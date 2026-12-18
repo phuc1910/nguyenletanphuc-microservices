@@ -25,6 +25,13 @@ import InventoryList from "@/pages/admin/inventory/page";
 import InventoryCreate from "@/pages/admin/inventory/create/page";
 import InventoryDetail from "@/pages/admin/inventory/[id]/page";
 import StockReceiptPage from "@/pages/admin/inventory/[id]/receive/page";
+import CustomerList from "@/pages/admin/customers/page";
+import CustomerCreate from "@/pages/admin/customers/create/page";
+import CustomerDetail from "@/pages/admin/customers/[id]/page";
+import AdminNotifications from "@/pages/admin/notifications/page";
+import ProfilePage from "@/pages/client/ProfilePage";
+import MyOrdersPage from "@/pages/client/MyOrdersPage";
+import NotificationsPage from "@/pages/client/NotificationsPage";
 
 export default function AppRoutes({ cart }) {
   const count = cart.selectedProducts.reduce(
@@ -39,6 +46,9 @@ export default function AppRoutes({ cart }) {
         <Route path="/products/:id" element={<ProductDetailPage cart={cart} />} />
         <Route path="/cart" element={<CartPage cart={cart} />} />
         <Route path="/order-success" element={<OrderSuccessPage />} />
+        <Route path="/my-orders" element={<MyOrdersPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/notifications" element={<NotificationsPage />} />
         <Route
           path="*"
           element={
@@ -60,6 +70,10 @@ export default function AppRoutes({ cart }) {
         <Route path="products" element={<ProductList />} />
         <Route path="products/create" element={<ProductCreate />} />
         <Route path="products/:id" element={<ProductDetail />} />
+        <Route path="customers" element={<CustomerList />} />
+        <Route path="customers/create" element={<CustomerCreate />} />
+        <Route path="customers/:id" element={<CustomerDetail />} />
+        <Route path="notifications" element={<AdminNotifications />} />
         <Route path="orders" element={<OrderList />} />
         <Route path="orders/create" element={<OrderCreate />} />
         <Route path="orders/:id" element={<OrderDetail />} />

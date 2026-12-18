@@ -10,6 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
+@org.springframework.validation.annotation.Validated
 public class ProductController {
     private final ProductService service;
 
@@ -25,6 +26,16 @@ public class ProductController {
     @GetMapping("/{id}")
     public ProductResponse getById(@PathVariable Long id) {
         return service.getById(id);
+    }
+
+    @GetMapping("/page")
+    public com.example.productservice.dto.PageResponse<ProductResponse> search(
+            @RequestParam(defaultValue = "") @jakarta.validation.constraints.Size(max = 200) String q,
+            @RequestParam(required = false) @jakarta.validation.constraints.Positive Long categoryId,
+            @RequestParam(required = false) @jakarta.validation.constraints.Positive Long brandId,
+            @RequestParam(defaultValue = "0") @jakarta.validation.constraints.Min(0) int page,
+            @RequestParam(defaultValue = "12") @jakarta.validation.constraints.Min(1) @jakarta.validation.constraints.Max(100) int size) {
+        return service.search(q, categoryId, brandId, page, size);
     }
 
     @PostMapping

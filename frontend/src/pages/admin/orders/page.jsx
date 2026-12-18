@@ -1,8 +1,7 @@
 import { AdminCrud } from "@/components/admin/CategoryForm";
-import CreateOrderPage from "@/pages/admin/orders/create/page";
-import AdminOrderDetailPage from "@/pages/admin/orders/[id]/page";
 import { orderService } from "@/services/orderService";
 import { money, orderStatus, orderStatusClass } from "@/components/common/ErrorMessage";
+const statuses = ["PENDING", "NEW", "PENDING_STOCK", "CONFIRMED", "SHIPPING", "OUT_OF_STOCK", "CANCELLING", "FULFILLING", "COMPLETED", "DELIVERED", "CANCELLED", "CANCELED", "PROCESSING"].map(value => [value, orderStatus(value)]);
 const columns = [
   { key: "id", label: "Mã đơn" },
   {
@@ -36,8 +35,8 @@ export default function AdminOrdersPage() {
       description="Theo dõi đơn hàng, thông tin giao hàng và giá bán đã chốt."
       service={orderService}
       columns={columns}
-      Form={CreateOrderPage}
-      Detail={AdminOrderDetailPage}
+      detail
+      statuses={statuses}
     />
   );
 }

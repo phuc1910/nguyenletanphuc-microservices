@@ -9,13 +9,13 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 public class StockProducer {
-    private final RabbitTemplate rabbitTemplate;
+    private final RabbitTemplate rabbit;
 
-    public StockProducer(RabbitTemplate rabbitTemplate) { this.rabbitTemplate = rabbitTemplate; }
+    public StockProducer(RabbitTemplate rabbit) { this.rabbit = rabbit; }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sendRequest(StockReserveRequest request) {
-        rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE, RabbitMQConfig.RESERVE_KEY, request);
+        rabbit.convertAndSend(RabbitMQConfig.EXCHANGE, RabbitMQConfig.RESERVE_KEY, request);
         System.out.println("Order Producer - Yêu cầu giữ hàng đơn #" + request.orderId());
     }
 }

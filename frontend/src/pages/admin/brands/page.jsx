@@ -1,5 +1,4 @@
 import { AdminCrud } from "@/components/admin/CategoryForm";
-import BrandForm from "@/components/admin/BrandForm";
 import { brandService } from "@/services/brandService";
 const columns = [
   { key: "id", label: "Mã" },
@@ -17,7 +16,6 @@ export default function AdminBrandPage() {
       description="Quản lý thương hiệu của các sản phẩm đang kinh doanh."
       service={brandService}
       columns={columns}
-      Form={BrandForm}
     />
   );
 }

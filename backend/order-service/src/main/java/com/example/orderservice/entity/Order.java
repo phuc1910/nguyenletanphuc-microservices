@@ -16,6 +16,20 @@ public class Order {
     @Column(nullable = false)
     private Long customerId;
 
+    @Nationalized @Column(length = 200) private String customerName;
+    @Column(length = 254) private String customerEmail;
+    @Column(length = 36) private String stockActionId;
+    @Column(length = 255) private String stockActionPreviousStatus;
+
+    public String getCustomerName() { return customerName; }
+    public void setCustomerName(String v) { customerName = v; }
+    public String getCustomerEmail() { return customerEmail; }
+    public void setCustomerEmail(String v) { customerEmail = v; }
+    public String getStockActionId() { return stockActionId; }
+    public void setStockActionId(String v) { stockActionId = v; }
+    public String getStockActionPreviousStatus() { return stockActionPreviousStatus; }
+    public void setStockActionPreviousStatus(String v) { stockActionPreviousStatus = v; }
+
     @Column(nullable = false)
     private LocalDateTime orderDate;
 

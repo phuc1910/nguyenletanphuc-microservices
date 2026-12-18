@@ -5,8 +5,9 @@ import jakarta.validation.constraints.*;
 import java.util.List;
 
 public record OrderRequest(
+        @NotNull @Positive Long customerId,
         @NotEmpty(message = "Đơn hàng phải có sản phẩm")
-        List<@NotNull @Valid OrderItemRequest> items,
+        @Size(max = 1000) List<@NotNull @Valid OrderItemRequest> items,
         @NotBlank(message = "Tên người nhận không được để trống")
         @Size(max = 200) String recipientName,
         @NotBlank(message = "Số điện thoại không được để trống")

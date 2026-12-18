@@ -1,5 +1,6 @@
+import PendingFeatures from "@/components/common/PendingFeatures";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useOutletContext, useParams } from "react-router-dom";
 import { inventoryService } from "@/services/inventoryService";
 import { productService } from "@/services/productService";
 import { productImageService } from "@/services/productImageService";
@@ -13,6 +14,7 @@ import Spinner from "@/components/common/Spinner";
 import { notify } from "@/components/common/Toast";
 export default function ProductDetailPage({ cart }) {
   const { id } = useParams();
+  const { categories } = useOutletContext();
   const [product, setProduct] = useState(null);
   const [stock, setStock] = useState(null);
   const [stockError, setStockError] = useState(null);
@@ -22,7 +24,11 @@ export default function ProductDetailPage({ cart }) {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [reload, setReload] = useState(0);
-  const valid = Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0;
+  const currentStock = stock?.productId === Number(id) ? stock : null;
+  const available = currentStock ? currentStock.available : stockError?.response?.status === 404 ? 0 : null;
+  const cartQuantity = cart.selectedProducts.find(item => item.id === Number(id))?.quantity || 0;
+  const limit = Math.max(0, Math.min(1000000, available ?? 1000000) - cartQuantity);
+  const valid = Number.isSafeInteger(Number(quantity)) && Number(quantity) > 0 && Number(quantity) <= limit;
   useEffect(() => {
     let active = true;
     async function fetchProduct() {
@@ -37,6 +43,7 @@ export default function ProductDetailPage({ cart }) {
           setProduct(product);
           setImages(images.filter((image) => image.productId === product.id));
           setSelected(0);
+          setQuantity(1);
         }
       } catch (error) {
         if (active) {
@@ -54,6 +61,7 @@ export default function ProductDetailPage({ cart }) {
   }, [id, reload]);
   useEffect(() => {
     let active = true;
+    setStock(null); setStockError(null);
     inventoryService.getByProductId(id).then(data => {
       if (active) { setStock(data); setStockError(null); }
     }).catch(err => {
@@ -61,11 +69,14 @@ export default function ProductDetailPage({ cart }) {
     });
     return () => { active = false; };
   }, [id, reload]);
+  const category = categories.find(c => c.id === product?.categoryId);
   return (
     <>
-      <Link className="back-link" to="/products">
-        ← Danh sách sản phẩm
-      </Link>
+      <nav className="breadcrumbs" aria-label="Đường dẫn">
+        <Link to="/">Trang chủ</Link><span>/</span><Link to="/products">Sản phẩm</Link>
+        {product && <><span>/</span><Link to={`/products?categoryId=${product.categoryId}`}>{category?.name || `Danh mục #${product.categoryId}`}</Link>
+          <span>/</span><span aria-current="page">{product.name}</span></>}
+      </nav>
       {loading ? (
         <Spinner />
       ) : error ? (
@@ -103,14 +114,14 @@ export default function ProductDetailPage({ cart }) {
               <dl className="product-detail__facts">
                 <div>
                   <dt>Số lượng có thể bán</dt>
-                  <dd>{stock ? stock.available : stockError?.response?.status === 404 ? "Chưa nhập kho" : "Chưa tải được tồn kho"}</dd>
+                  <dd>{available === null ? "Chưa tải được tồn kho" : available === 0 ? "Hết hàng / chưa nhập kho" : available}</dd>
                 </div>
                 <div>
-                  <dt>Mã danh mục</dt>
-                  <dd>#{product.categoryId}</dd>
+                  <dt>Danh mục</dt>
+                  <dd>{category?.name ?? `#${product.categoryId}`}</dd>
                 </div>
                 <div>
-                  <dt>Mã thương hiệu</dt>
+                  <dt>Thương hiệu</dt>
                   <dd>#{product.brandId}</dd>
                 </div>
               </dl>
@@ -120,6 +131,7 @@ export default function ProductDetailPage({ cart }) {
                   <input
                     type="number"
                     min="1"
+                    max={Math.max(1, limit)}
                     step="1"
                     value={quantity}
                     aria-invalid={!valid}
@@ -128,14 +140,17 @@ export default function ProductDetailPage({ cart }) {
                   />
                   <FieldError
                     id="detail-quantity-error"
-                    message={!valid && "Vui lòng nhập số nguyên từ 1."}
+                    message={!valid && (limit ? `Nhập số nguyên từ 1 đến ${limit} (đã tính số lượng trong giỏ).` : "Đã hết hàng hoặc đã thêm đủ số lượng còn bán vào giỏ.")}
                   />
                 </label>
                 <button
                   className="button"
                   disabled={!valid}
                   onClick={() => {
-                    cart.onAdd(product, Number(quantity));
+                    if (cart.onAdd(product, Number(quantity)) === false) {
+                      notify("Không thể thêm số lượng này vào giỏ hàng.", "error");
+                      return;
+                    }
                     notify(`Đã thêm ${product.name} vào giỏ hàng.`);
                   }}
                 >
@@ -143,6 +158,8 @@ export default function ProductDetailPage({ cart }) {
                   Thêm vào giỏ
                 </button>
               </div>
+              {/* TODO(api): Đánh giá, yêu thích và so sánh khi có dịch vụ tương ứng. */}
+              <PendingFeatures title="Tiện ích sản phẩm" features={["Đánh giá sao", "Yêu thích", "So sánh sản phẩm"]} />
               <Link to="/cart" className="back-link">
                 Xem giỏ hàng →
               </Link>

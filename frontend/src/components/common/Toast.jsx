@@ -37,7 +37,7 @@ export default function Toast() {
           className={"toast toast--" + item.type}
           role={item.type === "error" ? "alert" : "status"}
         >
-          <Icon name={item.type === "error" ? "warning" : "check"} />
+          <Icon name={item.type === "error" ? "warning" : item.type === "info" ? "info" : "check"} />
           <span>{item.message}</span>
           <button
             className="toast__close"

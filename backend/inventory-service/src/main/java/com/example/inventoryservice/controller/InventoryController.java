@@ -14,6 +14,9 @@ public class InventoryController {
     public InventoryController(InventoryService service) { this.service = service; }
 
     @GetMapping public List<InventoryResponse> getAll() { return service.getAll(); }
+    @GetMapping("/product/{productId}/references")
+    public boolean hasProductReferences(@PathVariable Long productId) { return service.hasProductReferences(productId); }
+    @PostMapping("/import-products") public List<InventoryResponse> importProducts() { return service.importProducts(); }
     @GetMapping("/{id}") public InventoryResponse getById(@PathVariable Long id) { return service.getById(id); }
     @GetMapping("/product/{productId}")
     public InventoryResponse getByProduct(@PathVariable Long productId) { return service.getByProductId(productId); }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { inventoryService } from "@/services/inventoryService";
 import ErrorMessage from "@/components/common/ErrorMessage";
@@ -7,6 +7,7 @@ import { notify } from "@/components/common/Toast";
 
 export default function StockReceiptPage() {
   const { id } = useParams();
+  const requestId = useRef(crypto.randomUUID());
   const navigate = useNavigate();
   const [item, setItem] = useState(null);
   const [quantity, setQuantity] = useState(1);
@@ -32,7 +33,7 @@ export default function StockReceiptPage() {
     setSaving(true);
     setError(null);
     try {
-      await inventoryService.receive(id, { quantity: Number(quantity) });
+      await inventoryService.receive(id, { quantity: Number(quantity), requestId: requestId.current });
       notify("Đã nhập hàng và ghi lịch sử kho.");
       navigate(`/admin/inventory/${id}`);
     } catch (err) {
@@ -79,7 +80,7 @@ export default function StockReceiptPage() {
                   </button>
                   <Link
                     className="button button--secondary"
-                    to={`/admin/inventory/${id}`}
+                    to="/admin/inventory"
                   >
                     Hủy
                   </Link>

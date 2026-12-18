@@ -1,6 +1,7 @@
 import { productApi } from "@/services/api";
 
 export const productService = {
+  getPage: async (params) => (await productApi.get("/products/page", { params })).data,
   getAll: async () => {
     const response = await productApi.get("/products");
     return response.data;

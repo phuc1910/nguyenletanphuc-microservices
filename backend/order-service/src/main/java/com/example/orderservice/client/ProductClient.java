@@ -15,9 +15,13 @@ public class ProductClient {
     }
 
     public ProductResponse getById(Long id) {
-        return restClient.get()
+        ProductResponse product = restClient.get()
                 .uri("/api/products/{id}", id)
                 .retrieve()
                 .body(ProductResponse.class);
+        if (product == null || !id.equals(product.id()) || product.price() == null || product.price().signum() <= 0)
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "Product Service trả dữ liệu không hợp lệ");
+        return product;
     }
 }

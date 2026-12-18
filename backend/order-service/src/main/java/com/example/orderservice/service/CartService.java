@@ -16,10 +16,13 @@ public class CartService {
 
     private final CartRepository repository;
     private final CartItemRepository items;
+    private final com.example.orderservice.client.CustomerClient customers;
 
-    public CartService(CartRepository repository, CartItemRepository items) {
+    public CartService(CartRepository repository, CartItemRepository items,
+            com.example.orderservice.client.CustomerClient customers) {
         this.repository = repository;
         this.items = items;
+        this.customers = customers;
     }
 
     public List<Cart> getAll() {
@@ -58,5 +61,7 @@ public class CartService {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Customer ID is required");
         }
+        if (!Boolean.TRUE.equals(customers.getById(data.getCustomerId()).active()))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Khách hàng đã ngừng hoạt động");
     }
 }

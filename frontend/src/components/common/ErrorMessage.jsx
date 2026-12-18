@@ -19,16 +19,19 @@ export function money(value) {
   return Number(value || 0).toLocaleString("vi-VN") + " ₫";
 }
 export function orderStatusClass(value) {
-  if (["CONFIRMED", "DELIVERED", "COMPLETED", "PAID"].includes(value))
+  if (["DELIVERED", "COMPLETED", "PAID"].includes(value))
     return "status-label status-label--success";
-  if (["PENDING_STOCK", "PENDING", "NEW", "PROCESSING"].includes(value))
+  if (["PENDING_STOCK", "PENDING", "NEW", "PROCESSING", "CANCELLING"].includes(value))
     return "status-label status-label--warning";
-  if (["OUT_OF_STOCK", "CANCELLED", "CANCELED"].includes(value)) return "status-label status-label--danger";
+  if (["CANCELLED", "CANCELED"].includes(value)) return "status-label status-label--neutral";
+  if (value === "OUT_OF_STOCK") return "status-label status-label--danger";
   return "status-label";
 }
 export function orderStatus(value) {
   return (
     {
+      CANCELLING: "Đang hủy đơn",
+      FULFILLING: "Đang hoàn tất",
       PENDING_STOCK: "Chờ kiểm tra kho",
       OUT_OF_STOCK: "Không đủ hàng",
       PENDING: "Chờ xử lý",

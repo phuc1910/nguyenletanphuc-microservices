@@ -1,4 +1,5 @@
-import { useRef, useState } from "react";
+import PendingFeatures from "@/components/common/PendingFeatures";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { orderService } from "@/services/orderService";
 import Icon from "@/components/common/Icon";
@@ -11,6 +12,8 @@ import ErrorMessage, {
 } from "@/components/common/ErrorMessage";
 import Spinner from "@/components/common/Spinner";
 import { notify } from "@/components/common/Toast";
+import { getCurrentUser } from "@/services/authService";
+import { customerService } from "@/services/customerService";
 const rules = {
   recipientName: { required: true, label: "tên người nhận", max: 200 },
   recipientPhone: { required: true, label: "số điện thoại", phone: true, max: 30 },
@@ -29,6 +32,13 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
   const [errors, setErrors] = useState({});
   const [quantityErrors, setQuantityErrors] = useState({});
   const [removing, setRemoving] = useState(null);
+  useEffect(() => {
+    let active = true;
+    customerService.getById(getCurrentUser().customerId).then(customer => {
+      if (active) setRecipient({ recipientName: customer.name, recipientPhone: customer.phone, shippingAddress: customer.address });
+    }).catch(err => { if (active) setError(err); });
+    return () => { active = false; };
+  }, []);
   const totalAmount = selectedProducts.reduce(
     (sum, product) => sum + Number(product.price) * product.quantity,
     0,
@@ -46,11 +56,13 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
     if (
       busy.current ||
       selectedProducts.length === 0 ||
+      selectedProducts.some(p => !Number.isSafeInteger(p.quantity) || p.quantity < 1 || p.quantity > 1000000) ||
       Object.keys(found).length ||
       Object.values(quantityErrors).some(Boolean)
     )
       return;
     const orderData = {
+      customerId: getCurrentUser().customerId,
       ...recipient,
       items: selectedProducts.map((product) => ({
         productId: product.id,
@@ -93,9 +105,12 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
         <fieldset className="checkout__items" disabled={loading}>
           <section className="content-panel">
             <h2>Sản phẩm đã chọn</h2>
-            {selectedProducts.map((product) => (
-              <div className="checkout__line" key={product.id}>
-                <div>
+            <div className="table-scroll">
+            <table className="data-table cart-table">
+              <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th className="data-table__number">Thành tiền</th></tr></thead>
+              <tbody>{selectedProducts.map((product) => (
+              <tr key={product.id}>
+                <td>
                   <h3>
                     <Link to={`/products/${product.id}`}>{product.name}</Link>
                   </h3>
@@ -107,33 +122,34 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
                   >
                     Xóa khỏi giỏ
                   </button>
-                </div>
-                <label>
-                  Số lượng
+                </td>
+                <td><label>
+                  <span className="sr-only">Số lượng</span>
                   <input
                     aria-label={`Số lượng ${product.name}`}
                     type="number"
                     min="1"
                     step="1"
+                    max="1000000"
                     defaultValue={product.quantity}
                     aria-invalid={Boolean(quantityErrors[product.id])}
                     onChange={(event) => {
                       const value = Number(event.target.value);
-                      const valid = Number.isSafeInteger(value) && value > 0;
+                      const valid = Number.isSafeInteger(value) && value > 0 && value <= 1000000;
                       setQuantityErrors((current) => ({
                         ...current,
-                        [product.id]: valid ? "" : "Nhập số nguyên từ 1.",
+                        [product.id]: valid ? "" : "Nhập số nguyên từ 1 đến 1.000.000.",
                       }));
                       if (valid) onQuantityChange(product.id, value);
                     }}
                   />
                   <FieldError message={quantityErrors[product.id]} />
-                </label>
-                <strong className="checkout__line-total price">
+                </label></td>
+                <td className="data-table__number"><strong className="price">
                   {money(Number(product.price) * product.quantity)}
-                </strong>
-              </div>
-            ))}
+                </strong></td>
+              </tr>
+            ))}</tbody></table></div>
           </section>
           <section className="content-panel checkout__recipient">
             <h2>Thông tin nhận hàng</h2>
@@ -178,6 +194,8 @@ export default function Cart({ selectedProducts, onQuantityChange, onRemove, onC
             {selectedProducts.reduce((sum, item) => sum + item.quantity, 0)} sản phẩm trong
             giỏ hàng
           </p>
+          {/* TODO(api): Mã giảm giá và thanh toán trực tuyến. */}
+          <PendingFeatures title="Tùy chọn thanh toán" features={["Mã giảm giá", "Thanh toán online"]} />
           <div className="checkout__total">
             <span>Tổng tiền dự kiến</span>
             <strong className="price">{money(totalAmount)}</strong>

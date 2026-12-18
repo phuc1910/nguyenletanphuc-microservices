@@ -14,13 +14,15 @@ public class CartItemService {
 
     private final CartItemRepository repository;
     private final CartService cartService;
+    private final com.example.orderservice.client.ProductClient products;
 
     public CartItemService(
             CartItemRepository repository,
-            CartService cartService) {
+            CartService cartService, com.example.orderservice.client.ProductClient products) {
 
         this.repository = repository;
         this.cartService = cartService;
+        this.products = products;
     }
 
     public List<CartItem> getAll() {
@@ -64,6 +66,7 @@ public class CartItemService {
         item.setCart(
                 cartService.getById(data.getCart().getId()));
 
+        products.getById(data.getProductId());
         item.setProductId(data.getProductId());
         item.setQuantity(data.getQuantity());
     }
